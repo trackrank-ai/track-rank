@@ -1,8 +1,9 @@
 import { discoveryResponse } from "./server/seo";
+import { backgroundMaintenance } from "./server/background-maintenance";
 import { workflowId } from "./server/dispatch";
 import { maintenance } from "./server/erasure";
 import { operations } from "./server/operations";
-import { stripeWebhook, reconcileBilling } from "./server/billing";
+import { stripeWebhook } from "./server/billing";
 import { publicSettings } from "./server/public-settings";
 import handler from "@tanstack/react-start/server-entry";
 import { api } from "./server/api";
@@ -139,7 +140,7 @@ const appWorker = {
   },
   async scheduled(_event: unknown, env: Env, ctx: Ctx) {
     if (maintenance(env)) return;
-    ctx.waitUntil(Promise.all([sweep(env), reconcileBilling(env)]).then(() => env.DB.prepare("INSERT INTO operations_health(name,succeeded_at) VALUES('cron',?) ON CONFLICT(name) DO UPDATE SET succeeded_at=excluded.succeeded_at").bind(Date.now()).run()));
+    ctx.waitUntil(Promise.all([sweep(env), backgroundMaintenance(env)]).then(() => env.DB.prepare("INSERT INTO operations_health(name,succeeded_at) VALUES('cron',?) ON CONFLICT(name) DO UPDATE SET succeeded_at=excluded.succeeded_at").bind(Date.now()).run()));
   },
 };
 

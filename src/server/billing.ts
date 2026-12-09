@@ -276,7 +276,6 @@ export async function reconcileBilling(env: Env) {
     }
   }
   await deliverBillingAlerts(env);
-  await exec(env, "DELETE FROM billing_events WHERE processed_at<?", now() - 90 * 86400000);
 }
 export async function deliverBillingAlerts(env: Env) {
   if (!env.BILLING_ALERT_EMAIL || !env.RESEND_API_KEY || !env.EMAIL_FROM) return [];

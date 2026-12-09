@@ -159,3 +159,8 @@ Keep GTM opt-in through deployment-owned `PUBLIC_GTM_ID`, validated in the publi
 ## Anonymous examples
 
 Use fictional Acme-style names and reserved `.example` domains in form placeholders and illustrative product demos. Keep fictional answers/sources explicitly labeled; do not link invented evidence to real vendor documentation. Preserve real provider names, sourced comparisons, legal/operator information and user-entered records.
+
+
+## Low-volume background maintenance (December 2026)
+
+Production dispatch/recovery remains every five minutes. Billing reconciliation is gated by the durable `operations_health.billing_reconciliation` completion timestamp to once per hour; webhooks still apply billing changes immediately. Retention cleanup runs at most once every three days after successful completion (`retention_cleanup`), preserving 90 days of billing events and two hours of request-limit buckets. Failed jobs retry at the next cron; duplicate cron delivery may repeat idempotent work. Apply migration `0029_maintenance_indexes.sql` before release. Staging background cron is reduced to Monday/Thursday at 10:00 UTC; staging scheduled checks/recovery/reconciliation therefore also wait for that cron. Restore a frequent staging cron for timing-sensitive acceptance tests. Do not slow production dispatch or move retention deletes back into the five-minute sweep.
