@@ -103,7 +103,6 @@ export async function sweep(env: Env) {
   await env.DB.batch([
     env.DB.prepare("UPDATE runs SET status='uncertain',error='Provider submission outcome uncertain; check your DataForSEO task list before retrying.',updated_at=? WHERE status='submitting' AND updated_at<?").bind(time, time - 10 * 60_000),
     env.DB.prepare("UPDATE runs SET status='failed',error='Provider task exceeded 72 hours; inspect provider task history.',updated_at=? WHERE status='submitted' AND submitted_at<?").bind(time, time - 72 * 3600_000),
-    env.DB.prepare("DELETE FROM request_limits WHERE bucket<?").bind(Math.floor(time / 60_000) - 120),
   ]);
   const sweeps = await Promise.allSettled([dispatchDueRuns(env, time), pollAcceptedRuns(env, time)]);
   for (const result of sweeps) if (result.status === "rejected") throw result.reason;

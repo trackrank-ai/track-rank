@@ -111,3 +111,8 @@ fabricated and organic-only results do not count as AI brand mentions.
 ## Competitive reporting
 
 Run snapshots and normalized answer evidence supply the reporting cohort. Shared server predicates specify brand overlap, the searchable window, engine and matched-period question membership for each detail and export. A textual brand match in run detail uses snapshotted names and aliases and offsets into the stored answer. Question classification is current workspace metadata on `prompt_questions`; migration 0028 adds a nullable constrained field, and existing questions start unclassified.
+
+
+## Low-volume background maintenance (December 2026)
+
+Production dispatch/recovery remains every five minutes. Billing reconciliation is gated by the durable `operations_health.billing_reconciliation` completion timestamp to once per hour; webhooks still apply billing changes immediately. Retention cleanup runs at most once every three days after successful completion (`retention_cleanup`), preserving 90 days of billing events and two hours of request-limit buckets. Failed jobs retry at the next cron; duplicate cron delivery may repeat idempotent work. Apply migration `0029_maintenance_indexes.sql` before release. Staging background cron is reduced to Monday/Thursday at 10:00 UTC; staging scheduled checks/recovery/reconciliation therefore also wait for that cron. Restore a frequent staging cron for timing-sensitive acceptance tests. Do not slow production dispatch or move retention deletes back into the five-minute sweep.
