@@ -278,6 +278,12 @@ export function Overview({
           </a>
         </nav>
       </div>
+      <nav className="visibility-sources" aria-label="Visibility source">
+        <span className="visibility-sources-label">Visibility source</span>
+        {([[undefined, "All sources"], ["chatgpt", "ChatGPT"], ["google", "Google AI Overviews"], ["gemini", "Gemini"]] as const).map(([engine, label]) =>
+          <Link key={engine ?? "all"} to="/app" search={toReport({ ...scope, engine })}
+            aria-current={scope.engine === engine ? "true" : undefined}>{label}</Link>)}
+      </nav>
       {filters}
       {scope.matchFrom && <p className="data-note">Matching questions and engines observed {scope.matchFrom} – {scope.matchTo} UTC.</p>}
       {!data.total_runs && !individualCoverageAvailable ? <p>No collections match these filters. <Link to="/app" search={availableHistory}>Show available history</Link>.</p>
